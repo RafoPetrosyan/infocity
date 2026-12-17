@@ -84,6 +84,7 @@ export class I18nValidationExceptionFilter implements ExceptionFilter {
 
     response.status(status).json({
       statusCode: status,
+      ...(responseBody?.code && { code: responseBody.code }),
       message,
       error: responseBody?.error || exception.name,
     });

@@ -2,11 +2,15 @@ import {
   Injectable,
   UnauthorizedException,
   BadRequestException,
+  ForbiddenException,
+  Logger,
 } from '@nestjs/common';
 import { Op, Sequelize } from 'sequelize';
 import { InjectModel } from '@nestjs/sequelize';
 import { JwtService } from '@nestjs/jwt';
 import { OAuth2Client } from 'google-auth-library';
+import type { DecodedIdToken } from 'firebase-admin/auth';
+import { FirebaseService } from '../firebase/firebase.service';
 import axios from 'axios';
 import { SignUpDto } from './dto/sign-up.dto';
 import { User } from './models/user.model';
@@ -31,8 +35,22 @@ import {
   VERIFICATION_CODE_EXPIRATION_MS,
 } from '../../constants';
 
+// Firebase providers accepted by firebaseSignIn. Adding one also requires
+// matching its account ID, since only Google IDs are matched today.
+const ALLOWED_FIREBASE_PROVIDERS = ['google.com'];
+
+interface GoogleProfile {
+  googleId: string;
+  email?: string;
+  givenName?: string;
+  familyName?: string;
+  picture?: string;
+}
+
 @Injectable()
 export class UsersService {
+  private readonly logger = new Logger(UsersService.name);
+
   constructor(
     private readonly jwtService: JwtService,
     @InjectModel(User)
@@ -45,6 +63,8 @@ export class UsersService {
     private emotionsModel: typeof EmotionsModel,
 
     private readonly mailService: MailService,
+
+    private readonly firebaseService: FirebaseService,
   ) {}
 
   async getAll(
@@ -323,70 +343,173 @@ export class UsersService {
         picture,
       } = payload;
 
-      // Check if user exists with this Google ID
-      let user = await this.userModel.findOne({
-        where: { provider_id: googleId },
+      const user = await this.findOrCreateGoogleUser({
+        googleId,
+        email,
+        givenName: given_name,
+        familyName: family_name,
+        picture,
       });
 
-      // If not found by provider_id, check by email
-      if (!user) {
-        user = await this.userModel.findOne({
-          where: { email },
-        });
-      }
-
-      if (user) {
-        // User exists - update login type and provider_id if needed
-        await user.update({
-          login_type: 'google',
-          provider_id: googleId,
-          email_verified: true,
-          ...(picture && { avatar: picture }),
-        });
-      } else {
-        // Create new user
-        const [firstName, ...lastNameParts] = given_name?.split(' ') || [
-          'User',
-        ];
-        const lastName = family_name || lastNameParts.join(' ') || '';
-
-        user = await this.userModel.create({
-          first_name: firstName,
-          last_name: lastName,
-          email,
-          login_type: 'google',
-          provider_id: googleId,
-          email_verified: true,
-          avatar: picture || null,
-        });
-      }
-
-      // Generate JWT tokens
-      const userData = user.toJSON();
-      const tokenPayload = { sub: userData.id, role: userData.role };
-
-      const access_token = this.jwtService.sign(tokenPayload, {
-        expiresIn: ACCESS_TOKEN_EXPIRATION,
-      });
-
-      const refresh_token = this.jwtService.sign(tokenPayload, {
-        expiresIn: REFRESH_TOKEN_EXPIRATION,
-      });
-
-      await user.update({ refresh_token });
-
-      const userResponse = await this.getUserById(tokenPayload.sub);
-
-      return {
-        user: userResponse,
-        access_token,
-        refresh_token,
-      };
+      return await this.issueAuthResponse(user);
     } catch (error) {
+      if (this.isFirebaseToken(body.token)) {
+        this.logger.warn(
+          'google-sign-in received a Firebase ID token. Use POST /users/firebase-sign-in instead.',
+        );
+      }
+
       throw new BadRequestException({
         message: 'Invalid google token',
       });
     }
+  }
+
+  async firebaseSignIn(idToken?: string) {
+    if (!idToken) {
+      throw new BadRequestException({
+        code: 'MISSING_ID_TOKEN',
+        message: 'idToken is required',
+      });
+    }
+
+    const decoded = await this.verifyFirebaseToken(idToken);
+    const provider = decoded.firebase?.sign_in_provider;
+    const googleId: string | undefined =
+      decoded.firebase?.identities?.['google.com']?.[0];
+
+    if (!ALLOWED_FIREBASE_PROVIDERS.includes(provider) || !googleId) {
+      throw new ForbiddenException({
+        code: 'UNSUPPORTED_PROVIDER',
+        message: 'Sign-in provider is not supported',
+      });
+    }
+
+    if (!decoded.email || decoded.email_verified !== true) {
+      throw new ForbiddenException({
+        code: 'EMAIL_NOT_VERIFIED',
+        message: 'A verified email is required',
+      });
+    }
+
+    const user = await this.findOrCreateGoogleUser(
+      {
+        googleId,
+        email: decoded.email,
+        // Firebase only provides the full name; it is split on user creation
+        givenName: decoded.name,
+        picture: decoded.picture,
+      },
+      { firebase_uid: decoded.uid },
+    );
+
+    return await this.issueAuthResponse(user);
+  }
+
+  private async verifyFirebaseToken(idToken: string): Promise<DecodedIdToken> {
+    try {
+      return await this.firebaseService.verifyIdToken(idToken);
+    } catch (error) {
+      const code: string = error?.code ?? '';
+
+      // Anything other than a rejected token is a server problem
+      if (!code.startsWith('auth/') || code === 'auth/internal-error') {
+        throw error;
+      }
+
+      const expired = code === 'auth/id-token-expired';
+      const reason = expired
+        ? 'Firebase ID token has expired'
+        : 'Invalid Firebase ID token';
+
+      this.logger.warn(`Firebase token rejected: ${code}`);
+
+      throw new UnauthorizedException({
+        code: expired ? 'FIREBASE_TOKEN_EXPIRED' : 'INVALID_FIREBASE_TOKEN',
+        message: reason,
+      });
+    }
+  }
+
+  // Unverified decode, used only to choose a log message
+  private isFirebaseToken(token: string): boolean {
+    try {
+      const payload = JSON.parse(
+        Buffer.from(token.split('.')[1], 'base64url').toString(),
+      );
+      return !!payload.iss?.startsWith('https://securetoken.google.com/');
+    } catch {
+      return false;
+    }
+  }
+
+  private async findOrCreateGoogleUser(
+    { googleId, email, givenName, familyName, picture }: GoogleProfile,
+    extra: { firebase_uid?: string } = {},
+  ): Promise<User> {
+    // Check if user exists with this Google ID
+    let user = await this.userModel.findOne({
+      where: { provider_id: googleId },
+    });
+
+    // If not found by provider_id, check by email
+    if (!user) {
+      user = await this.userModel.findOne({
+        where: { email },
+      });
+    }
+
+    if (user) {
+      // User exists - update login type and provider_id if needed
+      await user.update({
+        login_type: 'google',
+        provider_id: googleId,
+        email_verified: true,
+        ...(picture && { avatar: picture }),
+        ...extra,
+      });
+
+      return user;
+    }
+
+    // Create new user
+    const [firstName, ...lastNameParts] = givenName?.split(' ') || ['User'];
+    const lastName = familyName || lastNameParts.join(' ') || '';
+
+    return await this.userModel.create({
+      first_name: firstName,
+      last_name: lastName,
+      email,
+      login_type: 'google',
+      provider_id: googleId,
+      email_verified: true,
+      avatar: picture || null,
+      ...extra,
+    });
+  }
+
+  private async issueAuthResponse(user: User) {
+    // Generate JWT tokens
+    const userData = user.toJSON();
+    const tokenPayload = { sub: userData.id, role: userData.role };
+
+    const access_token = this.jwtService.sign(tokenPayload, {
+      expiresIn: ACCESS_TOKEN_EXPIRATION,
+    });
+
+    const refresh_token = this.jwtService.sign(tokenPayload, {
+      expiresIn: REFRESH_TOKEN_EXPIRATION,
+    });
+
+    await user.update({ refresh_token });
+
+    const userResponse = await this.getUserById(tokenPayload.sub);
+
+    return {
+      user: userResponse,
+      access_token,
+      refresh_token,
+    };
   }
 
   async facebookSignIn(body: SocialSignInDto) {

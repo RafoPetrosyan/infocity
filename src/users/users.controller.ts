@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  Headers,
   Post,
   Query,
   Req,
@@ -27,6 +28,7 @@ import { ChangePasswordDto } from './dto/change-password.dto';
 import { UploadAndOptimizeImages } from '../../utils/upload-and-optimize.helper';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { SocialSignInDto } from './dto/social-sign-in.dto';
+import { FirebaseSignInDto } from './dto/firebase-sign-in.dto';
 import { ApiTags } from '@nestjs/swagger';
 import { ApiEndpoint, ApiFileBody } from '../swagger/api-docs';
 
@@ -77,6 +79,22 @@ export class UsersController {
   @ApiEndpoint('Sign in with Google')
   async googleSignIn(@Body() body: SocialSignInDto) {
     return await this.usersService.googleSignIn(body);
+  }
+
+  @Post('firebase-sign-in')
+  @ApiEndpoint('Sign in with a Firebase ID token (mobile app)', {
+    description:
+      'Send the Firebase ID token as idToken in the body or as a Bearer token.',
+  })
+  async firebaseSignIn(
+    @Body() body: FirebaseSignInDto,
+    @Headers('authorization') authorization?: string,
+  ) {
+    const header = authorization?.match(/^Bearer\s+(.+)$/i)?.[1];
+    const token = body?.idToken || header;
+    return await this.usersService.firebaseSignIn(
+      token?.replace(/^Bearer\s+/i, '').trim(),
+    );
   }
 
   @Post('facebook-sign-in')

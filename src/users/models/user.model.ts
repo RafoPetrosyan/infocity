@@ -60,6 +60,9 @@ export class User extends Model {
   @Column({ type: DataType.STRING, allowNull: true, unique: true })
   declare provider_id: string;
 
+  @Column({ type: DataType.STRING, allowNull: true })
+  declare firebase_uid: string;
+
   @Column({
     type: DataType.ENUM('user', 'admin', 'super-admin'),
     defaultValue: 'user',
