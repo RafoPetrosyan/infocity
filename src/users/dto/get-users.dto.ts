@@ -1,3 +1,4 @@
+import { LangQueryDto } from '../../../types/lang-query.dto';
 import {
   IsOptional,
   IsInt,
@@ -8,7 +9,7 @@ import {
 } from 'class-validator';
 import { Type } from 'class-transformer';
 
-export class GetUsersDto {
+export class GetUsersDto extends LangQueryDto {
   @IsOptional()
   @Type(() => Number)
   @IsInt()

@@ -1,3 +1,4 @@
+import { LangQueryDto } from '../../../types/lang-query.dto';
 import { IsEnum, IsInt, IsOptional } from 'class-validator';
 import { Transform } from 'class-transformer';
 
@@ -10,7 +11,7 @@ export class FollowDto {
   type: 'place' | 'event';
 }
 
-export class GetFollowsDto {
+export class GetFollowsDto extends LangQueryDto {
   @IsOptional()
   @IsInt()
   @Transform(({ value }) => (value ? parseInt(value) : 1))

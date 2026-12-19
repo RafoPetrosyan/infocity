@@ -41,6 +41,34 @@ const NAV_ITEMS = [
   { label: 'Medicine', icon: '🩺' },
 ];
 
+const TRANSLATIONS = {
+  'Attractions': { hy: 'Տեսարժան վայրեր', ru: 'Достопримечательности' },
+  'Hotels': { hy: 'Հյուրանոցներ', ru: 'Отели' },
+  'Eat': { hy: 'Սնունդ', ru: 'Еда' },
+  'Tourism': { hy: 'Տուրիզմ', ru: 'Туризм' },
+  'Vacation spots': { hy: 'Հանգստի վայրեր', ru: 'Места отдыха' },
+  'Entertainment': { hy: 'Զվարճանք', ru: 'Развлечения' },
+  'Transport': { hy: 'Տրանսպորտ', ru: 'Транспорт' },
+  'Refills': { hy: 'Լիցքավորման կայաններ', ru: 'Заправки' },
+  'Store': { hy: 'Խանութներ', ru: 'Магазины' },
+  'Services': { hy: 'Ծառայություններ', ru: 'Услуги' },
+  'Production': { hy: 'Արտադրություն', ru: 'Производство' },
+  'Medicine': { hy: 'Բժշկություն', ru: 'Медицина' },
+  'Supermarkets': { hy: 'Սուպերմարկետներ', ru: 'Супермаркеты' },
+  'Grocery': { hy: 'Մթերային խանութներ', ru: 'Продукты' },
+  'Coffee': { hy: 'Սուրճ', ru: 'Кофе' },
+  'Beer': { hy: 'Գարեջուր', ru: 'Пиво' },
+  'Sweets': { hy: 'Քաղցրավենիք', ru: 'Сладости' },
+  'Shop': { hy: 'Խանութ', ru: 'Магазин' },
+  'Hardware': { hy: 'Շինանյութ և գործիքներ', ru: 'Хозтовары' },
+  'Furniture': { hy: 'Կահույք', ru: 'Мебель' },
+  'Electronics': { hy: 'Էլեկտրոնիկա', ru: 'Электроника' },
+  'Cosmetics and perfumes': { hy: 'Կոսմետիկա և օծանելիք', ru: 'Косметика и парфюмерия' },
+  'For baby': { hy: 'Մանկական ապրանքներ', ru: 'Товары для детей' },
+  'Jewelry and accessories': { hy: 'Զարդեր և աքսեսուարներ', ru: 'Украшения и аксессуары' },
+  'Flowers': { hy: 'Ծաղիկներ', ru: 'Цветы' },
+};
+
 function toSlug(str) {
   return slugify(str, { lower: true, strict: true });
 }
@@ -68,7 +96,7 @@ module.exports = {
         categoryTranslationRows.push({
           category_id: category.id,
           language,
-          name,
+          name: TRANSLATIONS[name]?.[language] ?? name,
         });
       }
     });
@@ -114,7 +142,7 @@ module.exports = {
               subCategoryTranslationRows.push({
                 sub_category_id: subCategory.id,
                 language,
-                name: subLabel,
+                name: TRANSLATIONS[subLabel]?.[language] ?? subLabel,
               });
             }
           });

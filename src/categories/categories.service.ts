@@ -71,6 +71,13 @@ export class CategoriesService {
             'slug',
             'icon',
             'order',
+            'category_id',
+            [
+              this.sequelize.literal(
+                '(SELECT COUNT(*)::int FROM "places" WHERE "places"."sub_category_id" = "SubCategory"."id")',
+              ),
+              'places_count',
+            ],
             [Sequelize.col('translation.name'), 'name'],
           ],
         },
@@ -80,7 +87,7 @@ export class CategoriesService {
         'slug',
         'icon',
         [
-          this.sequelize.fn('COUNT', this.sequelize.col('places.id')),
+          this.sequelize.literal('COUNT("places"."id")::int'),
           'places_count',
         ],
         [Sequelize.col('translation.name'), 'name'],

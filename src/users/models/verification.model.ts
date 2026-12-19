@@ -42,6 +42,10 @@ export class Verification extends Model {
   })
   expires_at: Date;
 
+  /** Set once a password reset code has been accepted. */
+  @Column({ type: DataType.DATE, allowNull: true })
+  declare verified_at: Date | null;
+
   @BelongsTo(() => User)
   user: User;
 }

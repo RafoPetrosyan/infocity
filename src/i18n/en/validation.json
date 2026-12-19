@@ -22,5 +22,6 @@
   "verification_subject": "Verify your account",
   "invalid_or_expired_code": "Invalid or expired code",
   "email_is_not_exist": "Email is not exist",
-  "old_password_is_incorrect": "Old password is incorrect"
+  "old_password_is_incorrect": "Old password is incorrect",
+  "password_not_set": "This account has no password. It signs in with Google or Facebook."
 }

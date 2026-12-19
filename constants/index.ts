@@ -13,3 +13,5 @@ export const REFRESH_TOKEN_EXPIRATION = '15d';
 export const VERIFICATION_TOKEN_EXPIRATION = '12h';
 export const VERIFICATION_CODE_EXPIRATION_MS = 5 * 60 * 1000;
 export const JWT_DEFAULT_EXPIRATION = '15m';
+// Time to set a new password after the reset code has been accepted
+export const PASSWORD_RESET_WINDOW_MS = 15 * 60 * 1000;

@@ -60,6 +60,7 @@ export class ItemsService {
       where,
       attributes: [
         'id',
+        'place_section_id',
         'image',
         'currency',
         'price',
@@ -108,6 +109,7 @@ export class ItemsService {
       where: { id: itemId, place_id: placeId },
       attributes: [
         'id',
+        'place_section_id',
         'image',
         'image_original',
         'price',

@@ -22,6 +22,8 @@ export class OptionalJwtAuthGuard implements CanActivate {
     const token = authHeader.split(' ')[1];
     try {
       const decoded = await this.jwtService.verifyAsync(token);
+      // Verification / password-reset tokens are not access tokens.
+      if (decoded.purpose) throw new ForbiddenException();
       req['user'] = decoded;
       return true;
     } catch (err) {

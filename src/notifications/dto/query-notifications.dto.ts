@@ -1,7 +1,9 @@
+import { LangQueryDto } from '../../../types/lang-query.dto';
+import { ToBoolean } from '../../../types/to-boolean';
 import { IsBoolean, IsInt, IsOptional } from 'class-validator';
 import { Type } from 'class-transformer';
 
-export class QueryNotificationsDto {
+export class QueryNotificationsDto extends LangQueryDto {
   @IsOptional()
   @Type(() => Number)
   @IsInt()
@@ -13,7 +15,7 @@ export class QueryNotificationsDto {
   limit?: number = 10;
 
   @IsOptional()
-  @Type(() => Boolean)
+  @ToBoolean()
   @IsBoolean()
   read?: boolean;
 }

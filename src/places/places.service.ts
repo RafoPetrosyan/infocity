@@ -24,6 +24,8 @@ import { Op, Sequelize, QueryTypes } from 'sequelize';
 import { LanguageEnum } from '../../types';
 import { CreateAttractionDto } from './dto/create-attraction.dto';
 import { CityTranslation } from '../cities/models/city-translation.model';
+import { CategoryTranslation } from '../categories/models/category-translation.model';
+import { SubCategoryTranslation } from '../categories/models/sub-category-translation.model';
 import { QueryDto } from '../../types/query.dto';
 import { PlaceSection } from './models/place-sections.model';
 import { PlaceSectionTranslation } from './models/place-sections-translation.model';
@@ -106,6 +108,13 @@ export class PlacesService {
       [Sequelize.col('translation.name'), 'name'],
       [Sequelize.col('translation.description'), 'description'],
       [Sequelize.col('translation.about'), 'about'],
+      'category_id',
+      'sub_category_id',
+      'city_id',
+      [Sequelize.col('category.slug'), 'category_slug'],
+      [Sequelize.col('category->translation.name'), 'category_name'],
+      [Sequelize.col('sub_category.slug'), 'sub_category_slug'],
+      [Sequelize.col('sub_category->translation.name'), 'sub_category_name'],
     ];
 
     if (userId) {
@@ -150,6 +159,36 @@ export class PlacesService {
               model: this.cityTranslationsModel,
               as: 'translation',
               attributes: [],
+              where: { language: lang },
+            },
+          ],
+        },
+        {
+          model: this.categoryModel,
+          as: 'category',
+          attributes: [],
+          required: false,
+          include: [
+            {
+              model: CategoryTranslation,
+              as: 'translation',
+              attributes: [],
+              required: false,
+              where: { language: lang },
+            },
+          ],
+        },
+        {
+          model: this.subCategoryModel,
+          as: 'sub_category',
+          attributes: [],
+          required: false,
+          include: [
+            {
+              model: SubCategoryTranslation,
+              as: 'translation',
+              attributes: [],
+              required: false,
               where: { language: lang },
             },
           ],
@@ -239,8 +278,12 @@ export class PlacesService {
       ],
     });
 
+    if (!place) {
+      throw new NotFoundException('Place not found');
+    }
+
     const isUser = user_role === 'user';
-    const isOwner = place?.user_id === user_id;
+    const isOwner = place.user_id === user_id;
 
     if (isUser && !isOwner) {
       throw new NotAcceptableException('Only allowed to owner');
@@ -294,9 +337,25 @@ export class PlacesService {
       replacements.sub_category_id = resolvedSubCategoryId;
     }
 
+    // The name is matched in every language, not only the requested one.
     if (query.search) {
-      where.push(`pt.name ILIKE :search`);
+      where.push(`EXISTS (
+        SELECT 1 FROM place_translations s
+        WHERE s.place_id = p.id AND s.name ILIKE :search
+      )`);
       replacements.search = `%${query.search}%`;
+    }
+    if (query.city_id) {
+      where.push(`p.city_id = :city_id`);
+      replacements.city_id = query.city_id;
+    }
+    if (query.emotion_ids) {
+      where.push(`EXISTS (
+        SELECT 1 FROM entity_emotion_counts f
+        WHERE f.entity_type = 'place' AND f.entity_id = p.id
+          AND f.count > 0 AND f.emotion_id IN (:emotion_ids)
+      )`);
+      replacements.emotion_ids = query.emotion_ids.split(',').map(Number);
     }
 
     // --- user emotions setup ---
@@ -367,7 +426,15 @@ export class PlacesService {
           WHEN p.image LIKE 'http://%' OR p.image LIKE 'https://%' THEN p.image
           ELSE (:cdn_url || p.image)
         END AS image,
+        CASE
+          WHEN p.logo IS NULL THEN NULL
+          WHEN p.logo LIKE 'http://%' OR p.logo LIKE 'https://%' THEN p.logo
+          ELSE (:cdn_url || p.logo)
+        END AS logo,
         p.slug,
+        p.city_id,
+        (SELECT ct.name FROM city_translations ct
+          WHERE ct.city_id = p.city_id AND ct.language = :lang LIMIT 1) AS city_name,
         pt.name,
         pt.description,
         c.slug AS category_slug,
@@ -992,6 +1059,7 @@ export class PlacesService {
     await this.workingTimes.update(dto, {
       where: {
         id: timeId,
+        place_id: placeId,
       },
     });
 

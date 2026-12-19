@@ -1,7 +1,8 @@
+import { LangQueryDto } from '../../../types/lang-query.dto';
 import { IsOptional, IsInt, IsEnum } from 'class-validator';
 import { Type, Transform } from 'class-transformer';
 
-export class QueryReviewDto {
+export class QueryReviewDto extends LangQueryDto {
   @IsOptional()
   @IsInt()
   @Type(() => Number)
@@ -27,7 +28,7 @@ export class QueryReviewDto {
   limit?: number = 10;
 }
 
-export class GetMyReviewsDto {
+export class GetMyReviewsDto extends LangQueryDto {
   @IsOptional()
   @IsInt()
   @Transform(({ value }) => (value ? parseInt(value) : 1))

@@ -74,7 +74,7 @@ export class FollowsService {
 
     const whereCondition: any = { user_id: userId };
     if (type) {
-      whereCondition.followable_type = type;
+      whereCondition.entity_type = type;
     }
 
     const { count, rows } = await this.userFollowModel.findAndCountAll({

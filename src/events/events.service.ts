@@ -150,7 +150,7 @@ export class EventsService {
     // Add going count
     attributes.push([
       Sequelize.literal(`(
-        SELECT COUNT(*) FROM "event_goings" eg
+        SELECT COUNT(*)::int FROM "event_goings" eg
         WHERE eg.event_id = "Event"."id"
       )`),
       'going_count',
@@ -270,11 +270,69 @@ export class EventsService {
       ],
     });
 
-    if (event && event?.user_id !== user_id) {
+    if (!event) {
+      throw new NotFoundException('Event not found');
+    }
+
+    if (event.user_id !== user_id) {
       throw new NotAcceptableException(`Only allowed to owner`);
     }
     return event;
   }
+
+  /**
+   * SELECT/FROM part of an event card, shared by the list and the goings page.
+   * Requires the `:lang` and `:cdn_url` replacements.
+   */
+  private eventCardSql(userId?: number) {
+    const image = (column: string) => `CASE
+        WHEN ${column} IS NULL THEN NULL
+        WHEN ${column} LIKE 'http://%' OR ${column} LIKE 'https://%' THEN ${column}
+        ELSE (:cdn_url || ${column})
+      END`;
+
+    const userExists = (sql: string) =>
+      userId ? `EXISTS (${sql} AND x.user_id = ${Number(userId)})` : 'FALSE';
+
+    return `
+      e.id,
+      ${image('e.image')} AS image,
+      e.slug,
+      e.start_date,
+      e.end_date,
+      e.price,
+      e.address,
+      e.place_id,
+      e.event_category_id,
+      et.name,
+      et.description,
+      pt.name AS place_name,
+      ${image('p.image')} AS place_image,
+      ${image('p.logo')} AS place_logo,
+      p.city_id,
+      (SELECT ct.name FROM city_translations ct
+        WHERE ct.city_id = p.city_id AND ct.language = :lang LIMIT 1) AS city_name,
+      (SELECT ect.name FROM event_category_translations ect
+        WHERE ect.event_category_id = e.event_category_id AND ect.language = :lang
+        LIMIT 1) AS category_name,
+      (SELECT COUNT(*)::int FROM event_goings eg WHERE eg.event_id = e.id) AS going_count,
+      ${userExists(`SELECT 1 FROM event_goings x WHERE x.event_id = e.id`)} AS is_going,
+      ${userExists(`SELECT 1 FROM user_follows x WHERE x.entity_type = 'event' AND x.entity_id = e.id`)} AS is_followed,
+      COALESCE(
+        (SELECT json_agg(json_build_object('emotion_id', c.emotion_id, 'count', c.count) ORDER BY c.emotion_id)
+          FROM entity_emotion_counts c
+          WHERE c.entity_type = 'event' AND c.entity_id = e.id),
+        '[]'
+      ) AS emotions`;
+  }
+
+  private readonly eventCardFrom = `
+    FROM events e
+           JOIN event_translations et
+                ON et.event_id = e.id AND et.language = :lang
+           LEFT JOIN places p ON p.id = e.place_id
+           LEFT JOIN place_translations pt
+                ON pt.place_id = p.id AND pt.language = :lang`;
 
   /** Get Events list **/
   async getAll(query: QueryDto, lang: LanguageEnum, userId?: number) {
@@ -315,8 +373,38 @@ export class EventsService {
       where.push(`e.end_date <= :end_date`);
       replacements.end_date = query.end_date;
     }
+    if (query.category_id) {
+      where.push(`p.category_id = :category_id`);
+      replacements.category_id = query.category_id;
+    }
+    if (query.sub_category_id) {
+      where.push(`p.sub_category_id = :sub_category_id`);
+      replacements.sub_category_id = query.sub_category_id;
+    }
+    if (query.city_id) {
+      where.push(`p.city_id = :city_id`);
+      replacements.city_id = query.city_id;
+    }
+    if (query.period === 'upcoming') {
+      where.push(`e.end_date >= NOW()`);
+    }
+    if (query.period === 'past') {
+      where.push(`e.end_date < NOW()`);
+    }
+    if (query.emotion_ids) {
+      where.push(`EXISTS (
+        SELECT 1 FROM entity_emotion_counts f
+        WHERE f.entity_type = 'event' AND f.entity_id = e.id
+          AND f.count > 0 AND f.emotion_id IN (:emotion_ids)
+      )`);
+      replacements.emotion_ids = query.emotion_ids.split(',').map(Number);
+    }
+    // The name is matched in every language, not only the requested one.
     if (query.search) {
-      where.push(`et.name ILIKE :search`);
+      where.push(`EXISTS (
+        SELECT 1 FROM event_translations s
+        WHERE s.event_id = e.id AND s.name ILIKE :search
+      )`);
       replacements.search = `%${query.search}%`;
     }
 
@@ -354,65 +442,35 @@ export class EventsService {
     ) THEN 1 ELSE 0 END AS has_user_emotion
   `;
 
-    const isFollowedCondition = userId
-      ? `EXISTS (
-        SELECT 1 FROM user_follows uf
-        WHERE uf.entity_type = 'event'
-          AND uf.entity_id = e.id
-          AND uf.user_id = ${userId}
-      ) AS is_followed`
-      : `FALSE AS is_followed`;
-
     // --- where clause ---
     const whereClause = where.length ? `WHERE ${where.join(' AND ')}` : '';
 
     // --- sort setup ---
     const sortField = query.sort_field || 'start_date';
-    const sortOrder = query.sort_order === 'DESC' ? 'DESC' : 'ASC';
-    const orderClause = `ORDER BY has_user_emotion DESC, e.${sortField} ${sortOrder}, e.id DESC`;
+    const sortOrder = query.sort_order?.toUpperCase() === 'DESC' ? 'DESC' : 'ASC';
+    let orderClause = `ORDER BY has_user_emotion DESC, e."${sortField}" ${sortOrder}, e.id DESC`;
+
+    // By default: upcoming and ongoing events first (soonest first), then
+    // finished ones (latest first).
+    if (!query.sort_field && !query.sort_order) {
+      orderClause = `ORDER BY (e.end_date < NOW()) ASC, has_user_emotion DESC,
+        CASE WHEN e.end_date >= NOW() THEN e.start_date END ASC,
+        e.start_date DESC, e.id DESC`;
+    }
 
     // --- main query ---
     const sql = `
-    SELECT
-      e.id,
-      CASE
-        WHEN e.image IS NULL THEN NULL
-        WHEN e.image LIKE 'http://%' OR e.image LIKE 'https://%' THEN e.image
-        ELSE (:cdn_url || e.image)
-      END AS image,
-      e.slug,
-      e.start_date,
-      e.end_date,
-      e.price,
-      e.place_id,
-      et.name,
-      ${isFollowedCondition},
-      ${emotionCondition},
-      COALESCE(
-        json_agg(
-          DISTINCT jsonb_build_object(
-            'emotion_id', eec.emotion_id,
-            'count', eec.count
-          )
-        ) FILTER (WHERE eec.emotion_id IS NOT NULL),
-        '[]'
-      ) AS emotions
-    FROM events e
-           JOIN event_translations et
-                ON et.event_id = e.id AND et.language = :lang
-           LEFT JOIN entity_emotion_counts eec
-                     ON eec.entity_type = 'event' AND eec.entity_id = e.id
+    SELECT ${this.eventCardSql(userId)},
+      ${emotionCondition}
+    ${this.eventCardFrom}
       ${whereClause}
-    GROUP BY e.id, et.name
     ${orderClause}
     LIMIT :limit OFFSET :offset
   `;
 
     const countSql = `
     SELECT COUNT(DISTINCT e.id) AS total
-    FROM events e
-           JOIN event_translations et
-                ON et.event_id = e.id AND et.language = :lang
+    ${this.eventCardFrom}
       ${whereClause}
   `;
 
@@ -972,8 +1030,30 @@ export class EventsService {
       ],
     });
 
+    // Attach the same event card the list returns.
+    const goings: any[] = rows.map((row) => row.get({ plain: true }));
+    const events: any[] = goings.length
+      ? await this.sequelize.query(
+          `SELECT ${this.eventCardSql(userId)}
+           ${this.eventCardFrom}
+           WHERE e.id IN (:ids)`,
+          {
+            replacements: {
+              lang,
+              cdn_url: `${GOOGLE_CLOUD_BASE_URL}/`,
+              ids: goings.map((going) => going.event_id),
+            },
+            type: QueryTypes.SELECT,
+          },
+        )
+      : [];
+    const eventsById = new Map(events.map((event) => [event.id, event]));
+
     return {
-      data: rows,
+      data: goings.map((going) => ({
+        ...going,
+        event: eventsById.get(going.event_id) ?? null,
+      })),
       meta: {
         total: count,
         page,

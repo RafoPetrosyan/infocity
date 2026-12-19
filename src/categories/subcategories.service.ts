@@ -54,7 +54,7 @@ export class SubcategoriesService {
         'icon',
         'category_id',
         [
-          this.sequelize.fn('COUNT', this.sequelize.col('places.id')),
+          this.sequelize.literal('COUNT("places"."id")::int'),
           'places_count',
         ],
         [Sequelize.col('translation.name'), 'name'],

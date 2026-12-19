@@ -7,10 +7,14 @@ import {
   MinLength,
   IsBoolean,
   IsDateString,
+  IsIn,
+  Matches,
 } from 'class-validator';
 import { Type } from 'class-transformer';
+import { LangQueryDto } from './lang-query.dto';
+import { ToBoolean } from './to-boolean';
 
-export class QueryDto {
+export class QueryDto extends LangQueryDto {
   @IsOptional()
   @Type(() => Number)
   @IsInt()
@@ -55,12 +59,12 @@ export class QueryDto {
   place_id?: number;
 
   @IsOptional()
-  @Type(() => Boolean)
+  @ToBoolean()
   @IsBoolean()
   is_active?: boolean;
 
   @IsOptional()
-  @Type(() => Boolean)
+  @ToBoolean()
   @IsBoolean()
   is_featured?: boolean;
 
@@ -82,10 +86,25 @@ export class QueryDto {
   emotion_id?: number;
 
   @IsOptional()
-  @IsString()
+  @IsInt()
+  city_id?: number;
+
+  /** Comma-separated emotion ids; rows having any of them are returned. */
+  @IsOptional()
+  @Matches(/^\d{1,9}(,\d{1,9})*$/)
+  emotion_ids?: string;
+
+  /** Events only: `upcoming` (includes ongoing) or `past`. */
+  @IsOptional()
+  @IsIn(['upcoming', 'past'])
+  period?: 'upcoming' | 'past';
+
+  // Used inside ORDER BY, so only known columns are allowed.
+  @IsOptional()
+  @IsIn(['id', 'start_date', 'end_date', 'price', 'createdAt'])
   sort_field?: string;
 
   @IsOptional()
-  @IsString()
+  @IsIn(['ASC', 'DESC', 'asc', 'desc'])
   sort_order?: string;
 }

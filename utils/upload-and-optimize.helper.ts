@@ -54,9 +54,14 @@ export function UploadAndOptimizeImages(
             const buffer = Buffer.concat(chunks);
 
             // Optimize original
+            // rotate() applies the EXIF orientation that phone cameras set.
             const optimizedOriginal = await sharp(buffer)
+              .rotate()
               .jpeg({ quality: qualityValue })
-              .toBuffer();
+              .toBuffer()
+              .catch(() => {
+                throw new BadRequestException('Unsupported or corrupted image');
+              });
 
             await uploadBufferToGcs(objectKey, optimizedOriginal, 'image/jpeg');
 
@@ -67,6 +72,7 @@ export function UploadAndOptimizeImages(
 
             if (withThumb && thumbObjectKey && thumbName) {
               const optimizedThumb = await sharp(buffer)
+                .rotate()
                 .resize(thumbSize, thumbSize, {
                   fit: 'inside',
                   withoutEnlargement: true,
@@ -102,7 +108,7 @@ export function UploadAndOptimizeImages(
       }
     },
     limits: {
-      fileSize: 2 * 1024 * 1024, // 2MB
+      fileSize: 10 * 1024 * 1024, // 10MB
     },
   });
 }

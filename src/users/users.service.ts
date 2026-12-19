@@ -33,6 +33,7 @@ import {
   REFRESH_TOKEN_EXPIRATION,
   VERIFICATION_TOKEN_EXPIRATION,
   VERIFICATION_CODE_EXPIRATION_MS,
+  PASSWORD_RESET_WINDOW_MS,
 } from '../../constants';
 
 // Firebase providers accepted by firebaseSignIn. Adding one also requires
@@ -195,6 +196,7 @@ export class UsersService {
         'city_id',
         'email_verified',
         'role',
+        [Sequelize.literal('"User"."password" IS NOT NULL'), 'has_password'],
       ],
       include: [
         {
@@ -273,7 +275,7 @@ export class UsersService {
       });
 
       const verification_token = this.jwtService.sign(
-        { sub: user.id },
+        { sub: user.id, purpose: 'email_verification' },
         { expiresIn: VERIFICATION_TOKEN_EXPIRATION },
       );
 
@@ -600,6 +602,8 @@ export class UsersService {
   async refreshToken(oldRefreshToken: string) {
     try {
       const decoded = this.jwtService.verify(oldRefreshToken);
+      // Only session tokens carry a role; reject verification/reset tokens.
+      if (decoded.purpose || !decoded.role) throw new UnauthorizedException();
 
       const user = await this.userModel.findByPk(decoded.sub);
       if (!user) throw new UnauthorizedException();
@@ -659,7 +663,7 @@ export class UsersService {
     });
 
     const verification_token = this.jwtService.sign(
-      { sub: newUser.id },
+      { sub: newUser.id, purpose: 'email_verification' },
       { expiresIn: VERIFICATION_TOKEN_EXPIRATION },
     );
 
@@ -685,7 +689,7 @@ export class UsersService {
   async verifyEmail(body: VerifyDto) {
     const { code, token } = body;
 
-    const payload = this.jwtService.verify(token);
+    const payload = this.decodeToken(token, 'email_verification');
     const user = await this.userModel.findByPk(payload.sub, {
       attributes: [
         'id',
@@ -750,7 +754,7 @@ export class UsersService {
   async resendEmailCode(body: ResendDto, lang: LanguageEnum) {
     const { token } = body;
 
-    const payload = this.jwtService.verify(token);
+    const payload = this.decodeToken(token, 'email_verification');
     const user = await this.userModel.findByPk(payload.sub);
 
     if (!user) throw new BadRequestException({ message: 'User not found' });
@@ -809,7 +813,7 @@ export class UsersService {
     });
 
     const verification_token = this.jwtService.sign(
-      { sub: existingUser.id },
+      { sub: existingUser.id, purpose: 'password_reset' },
       { expiresIn: VERIFICATION_TOKEN_EXPIRATION },
     );
 
@@ -834,7 +838,7 @@ export class UsersService {
   async checkForgotPasswordCode(body: VerifyDto) {
     const { code, token } = body;
 
-    const payload = this.jwtService.verify(token);
+    const payload = this.decodeToken(token, 'password_reset');
     const user = await this.getUserById(payload.sub);
 
     if (!user) throw new BadRequestException({ message: 'User not found' });
@@ -849,9 +853,15 @@ export class UsersService {
       });
     }
 
+    // Remember that the code was entered; resetPassword requires it.
     await this.verificationModel.destroy({
-      where: { user_id: user.id, type: 'email', is_forgot_password: true },
+      where: {
+        user_id: user.id,
+        is_forgot_password: true,
+        id: { [Op.ne]: verification.id },
+      },
     });
+    await verification.update({ verified_at: new Date() });
 
     return {
       message: 'Success',
@@ -861,10 +871,28 @@ export class UsersService {
   async resetPassword(body: ResetPasswordDto) {
     const { token, password } = body;
 
-    const payload = this.jwtService.verify(token);
+    const payload = this.decodeToken(token, 'password_reset');
     const user = await this.getUserEntityById(payload.sub);
 
     if (!user) throw new BadRequestException({ message: 'User not found' });
+
+    // Holding the token is not enough: the emailed code must have been checked.
+    // Deleting the record here also makes it single-use.
+    const consumed = await this.verificationModel.destroy({
+      where: {
+        user_id: user.id,
+        is_forgot_password: true,
+        verified_at: {
+          [Op.gte]: new Date(Date.now() - PASSWORD_RESET_WINDOW_MS),
+        },
+      },
+    });
+
+    if (!consumed) {
+      throw new BadRequestException({
+        message: 'validation.invalid_or_expired_code',
+      });
+    }
 
     const accessToken = this.jwtService.sign(
       { sub: user.id, role: user.role },
@@ -891,6 +919,22 @@ export class UsersService {
     };
   }
 
+  /** Verifies an emailed-flow token; a bad one is a 400, not a 500. */
+  private decodeToken(
+    token: string,
+    purpose: 'email_verification' | 'password_reset',
+  ): { sub: number } {
+    try {
+      const payload = this.jwtService.verify(token);
+      if (payload.purpose === purpose) return payload;
+    } catch {
+      // handled below
+    }
+    throw new BadRequestException({
+      message: 'validation.invalid_or_expired_code',
+    });
+  }
+
   async changePassword(userId: number, body: ChangePasswordDto) {
     const { old_password, password } = body;
 
@@ -898,6 +942,13 @@ export class UsersService {
     if (!user) throw new BadRequestException({ message: 'User not found' });
 
     const userPassword = user?.getDataValue('password');
+    // Accounts created with Google/Facebook have no password to change.
+    if (!userPassword) {
+      throw new BadRequestException({
+        code: 'PASSWORD_NOT_SET',
+        message: 'validation.password_not_set',
+      });
+    }
     const isComparePassword = await User.comparePasswords(
       old_password,
       userPassword,

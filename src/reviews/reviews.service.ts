@@ -552,7 +552,7 @@ export class ReviewsService {
         include: [
           [
             Sequelize.literal(`(
-          SELECT COUNT(*)
+          SELECT COUNT(*)::int
           FROM "review_replies" AS rr
           WHERE rr.review_id = "Review".id
         )`),
@@ -560,7 +560,7 @@ export class ReviewsService {
           ],
           [
             Sequelize.literal(`(
-          SELECT COUNT(*)
+          SELECT COUNT(*)::int
           FROM "review_likes" AS rl
           WHERE rl.review_id = "Review".id
         )`),
@@ -1106,7 +1106,7 @@ export class ReviewsService {
           include: [
             [
               Sequelize.literal(`(
-              SELECT COUNT(*)
+              SELECT COUNT(*)::int
               FROM "review_likes" AS rl
               WHERE rl.reply_id = "ReviewReply".id
             )`),

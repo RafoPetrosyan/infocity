@@ -156,15 +156,31 @@ const ITEM_TITLES = [
   { en: 'Armenian Coffee', hy: 'Հայկական սուրճ', ru: 'Кофе по-армянски' },
   { en: 'Tan', hy: 'Թան', ru: 'Тан' },
   { en: 'Apricot Lemonade', hy: 'Ծիրանի լիմոնադ', ru: 'Абрикосовый лимонад' },
-  { en: 'Red Wine (glass)', hy: 'Կարմիր գինի (բաժակ)', ru: 'Красное вино (бокал)' },
+  {
+    en: 'Red Wine (glass)',
+    hy: 'Կարմիր գինի (բաժակ)',
+    ru: 'Красное вино (бокал)',
+  },
   { en: 'Massage 60 min', hy: 'Մերսում 60 րոպե', ru: 'Массаж 60 минут' },
   { en: 'Double Room', hy: 'Երկտեղանոց համար', ru: 'Двухместный номер' },
 ];
 
 const ITEM_DESCRIPTIONS = [
-  { en: 'Prepared fresh every day from local ingredients.', hy: 'Պատրաստվում է ամեն օր թարմ տեղական մթերքներից։', ru: 'Готовится каждый день из свежих местных продуктов.' },
-  { en: 'A favourite among our regular guests.', hy: 'Մեր մշտական հյուրերի սիրելին։', ru: 'Любимое блюдо наших постоянных гостей.' },
-  { en: 'Traditional recipe with a modern twist.', hy: 'Ավանդական բաղադրատոմս ժամանակակից մոտեցմամբ։', ru: 'Традиционный рецепт с современным акцентом.' },
+  {
+    en: 'Prepared fresh every day from local ingredients.',
+    hy: 'Պատրաստվում է ամեն օր թարմ տեղական մթերքներից։',
+    ru: 'Готовится каждый день из свежих местных продуктов.',
+  },
+  {
+    en: 'A favourite among our regular guests.',
+    hy: 'Մեր մշտական հյուրերի սիրելին։',
+    ru: 'Любимое блюдо наших постоянных гостей.',
+  },
+  {
+    en: 'Traditional recipe with a modern twist.',
+    hy: 'Ավանդական բաղադրատոմս ժամանակակից մոտեցմամբ։',
+    ru: 'Традиционный рецепт с современным акцентом.',
+  },
 ];
 
 const EVENT_CATEGORIES = [
@@ -172,7 +188,12 @@ const EVENT_CATEGORIES = [
   { slug: 'festival', en: 'Festival', hy: 'Փառատոն', ru: 'Фестиваль' },
   { slug: 'workshop', en: 'Workshop', hy: 'Վարպետաց դաս', ru: 'Мастер-класс' },
   { slug: 'exhibition', en: 'Exhibition', hy: 'Ցուցահանդես', ru: 'Выставка' },
-  { slug: 'food-and-drink', en: 'Food & Drink', hy: 'Սնունդ և խմիչք', ru: 'Еда и напитки' },
+  {
+    slug: 'food-and-drink',
+    en: 'Food & Drink',
+    hy: 'Սնունդ և խմիչք',
+    ru: 'Еда и напитки',
+  },
   { slug: 'party', en: 'Party', hy: 'Երեկույթ', ru: 'Вечеринка' },
 ];
 
@@ -180,20 +201,52 @@ const EVENT_NAMES = [
   { en: 'Jazz Night', hy: 'Ջազի երեկո', ru: 'Джазовый вечер' },
   { en: 'Wine Tasting', hy: 'Գինու համտես', ru: 'Дегустация вина' },
   { en: 'Stand-up Evening', hy: 'Սթենդափ երեկո', ru: 'Стендап-вечер' },
-  { en: 'Pottery Workshop', hy: 'Խեցեգործության դաս', ru: 'Мастер-класс по керамике' },
+  {
+    en: 'Pottery Workshop',
+    hy: 'Խեցեգործության դաս',
+    ru: 'Мастер-класс по керамике',
+  },
   { en: 'Art Exhibition', hy: 'Արվեստի ցուցահանդես', ru: 'Выставка искусства' },
-  { en: 'Street Food Festival', hy: 'Փողոցային սննդի փառատոն', ru: 'Фестиваль уличной еды' },
-  { en: 'Open Air Concert', hy: 'Բացօթյա համերգ', ru: 'Концерт под открытым небом' },
-  { en: 'Cooking Masterclass', hy: 'Խոհարարական վարպետաց դաս', ru: 'Кулинарный мастер-класс' },
-  { en: 'Board Games Night', hy: 'Սեղանի խաղերի երեկո', ru: 'Вечер настольных игр' },
+  {
+    en: 'Street Food Festival',
+    hy: 'Փողոցային սննդի փառատոն',
+    ru: 'Фестиваль уличной еды',
+  },
+  {
+    en: 'Open Air Concert',
+    hy: 'Բացօթյա համերգ',
+    ru: 'Концерт под открытым небом',
+  },
+  {
+    en: 'Cooking Masterclass',
+    hy: 'Խոհարարական վարպետաց դաս',
+    ru: 'Кулинарный мастер-класс',
+  },
+  {
+    en: 'Board Games Night',
+    hy: 'Սեղանի խաղերի երեկո',
+    ru: 'Вечер настольных игр',
+  },
   { en: 'Live Music Session', hy: 'Կենդանի երաժշտություն', ru: 'Живая музыка' },
   { en: 'Photography Walk', hy: 'Լուսանկարչական զբոսանք', ru: 'Фотопрогулка' },
-  { en: 'Book Club Meetup', hy: 'Գրքի ակումբի հանդիպում', ru: 'Встреча книжного клуба' },
+  {
+    en: 'Book Club Meetup',
+    hy: 'Գրքի ակումբի հանդիպում',
+    ru: 'Встреча книжного клуба',
+  },
 ];
 
 const EVENT_DESCRIPTIONS = [
-  { en: 'Join us for an unforgettable evening full of great atmosphere and people.', hy: 'Միացեք մեզ անմոռանալի երեկոյի՝ հիանալի մթնոլորտով և մարդկանցով։', ru: 'Присоединяйтесь к нам на незабываемый вечер с отличной атмосферой.' },
-  { en: 'A must-attend event for everyone who loves good company and new experiences.', hy: 'Պարտադիր այցելության միջոցառում բոլոր նրանց համար, ովքեր սիրում են լավ ընկերակցություն։', ru: 'Событие, которое стоит посетить всем, кто любит хорошую компанию и новые впечатления.' },
+  {
+    en: 'Join us for an unforgettable evening full of great atmosphere and people.',
+    hy: 'Միացեք մեզ անմոռանալի երեկոյի՝ հիանալի մթնոլորտով և մարդկանցով։',
+    ru: 'Присоединяйтесь к нам на незабываемый вечер с отличной атмосферой.',
+  },
+  {
+    en: 'A must-attend event for everyone who loves good company and new experiences.',
+    hy: 'Պարտադիր այցելության միջոցառում բոլոր նրանց համար, ովքեր սիրում են լավ ընկերակցություն։',
+    ru: 'Событие, которое стоит посетить всем, кто любит хорошую компанию и новые впечатления.',
+  },
 ];
 
 const REVIEW_TEXTS = [
@@ -218,8 +271,42 @@ const REPLY_TEXTS = [
   'Спасибо за отзыв! Будем рады видеть вас снова.',
 ];
 
-const FIRST_NAMES = ['Anna', 'Armen', 'Narek', 'Mariam', 'Davit', 'Lilit', 'Hayk', 'Elina', 'Tigran', 'Sona', 'Gor', 'Nare', 'Arman', 'Ani', 'Levon', 'Mane', 'Vahe', 'Ruzan', 'Karen', 'Lusine'];
-const LAST_NAMES = ['Petrosyan', 'Grigoryan', 'Hakobyan', 'Sargsyan', 'Avetisyan', 'Harutyunyan', 'Mkrtchyan', 'Vardanyan', 'Gevorgyan', 'Khachatryan', 'Melkonyan', 'Danielyan'];
+const FIRST_NAMES = [
+  'Anna',
+  'Armen',
+  'Narek',
+  'Mariam',
+  'Davit',
+  'Lilit',
+  'Hayk',
+  'Elina',
+  'Tigran',
+  'Sona',
+  'Gor',
+  'Nare',
+  'Arman',
+  'Ani',
+  'Levon',
+  'Mane',
+  'Vahe',
+  'Ruzan',
+  'Karen',
+  'Lusine',
+];
+const LAST_NAMES = [
+  'Petrosyan',
+  'Grigoryan',
+  'Hakobyan',
+  'Sargsyan',
+  'Avetisyan',
+  'Harutyunyan',
+  'Mkrtchyan',
+  'Vardanyan',
+  'Gevorgyan',
+  'Khachatryan',
+  'Melkonyan',
+  'Danielyan',
+];
 
 /* ----------------------------------------------------------------------------
  * Small helpers
@@ -285,7 +372,10 @@ function createDb(queryInterface, Sequelize) {
   // front: a failed query would abort the whole Postgres transaction.)
   const selectFrom = async (table, sql, transaction) => {
     if (!(await columnsOf(table))) return [];
-    return sequelize.query(sql, { type: Sequelize.QueryTypes.SELECT, transaction });
+    return sequelize.query(sql, {
+      type: Sequelize.QueryTypes.SELECT,
+      transaction,
+    });
   };
 
   // Insert rows keeping only columns that exist in the target table. Returns the
@@ -299,7 +389,8 @@ function createDb(queryInterface, Sequelize) {
     }
     const filtered = rows.map((row) => {
       const out = {};
-      for (const key of Object.keys(row)) if (cols.has(key)) out[key] = row[key];
+      for (const key of Object.keys(row))
+        if (cols.has(key)) out[key] = row[key];
       return out;
     });
     const returning = ['id', 'slug'].filter((c) => cols.has(c));
@@ -343,33 +434,69 @@ module.exports = {
     const dbHost = sequelize.config.host;
     console.log(`\n=== Full fake data seeder ===`);
     console.log(`Target database: ${dbName} @ ${dbHost}`);
-    console.log(`Creating: ${USERS} users, ${PLACES} places, ${EVENTS} events\n`);
+    console.log(
+      `Creating: ${USERS} users, ${PLACES} places, ${EVENTS} events\n`,
+    );
 
     if (USERS < 1) throw new Error('SEED_USERS must be at least 1');
 
-    const password = await bcrypt.hash(process.env.SEED_PASSWORD || 'password123', 10);
+    const password = await bcrypt.hash(
+      process.env.SEED_PASSWORD || 'password123',
+      10,
+    );
 
     await sequelize.transaction(async (t) => {
       /* ---------- 1. Reference data that already lives in the target DB ---------- */
-      const cityIds = (await db.selectFrom('cities', 'SELECT id FROM cities', t)).map((r) => r.id);
-      const categories = await db.selectFrom('categories', 'SELECT id FROM categories', t);
-      const subRows = await db.selectFrom('sub_categories', 'SELECT id, category_id FROM sub_categories', t);
-      const emotionIds = (await db.selectFrom('emotions', 'SELECT id FROM emotions', t)).map((r) => r.id);
+      const cityIds = (
+        await db.selectFrom('cities', 'SELECT id FROM cities', t)
+      ).map((r) => r.id);
+      const categories = await db.selectFrom(
+        'categories',
+        'SELECT id FROM categories',
+        t,
+      );
+      const subRows = await db.selectFrom(
+        'sub_categories',
+        'SELECT id, category_id FROM sub_categories',
+        t,
+      );
+      const emotionIds = (
+        await db.selectFrom('emotions', 'SELECT id FROM emotions', t)
+      ).map((r) => r.id);
 
       const categoryIds = categories.map((c) => c.id);
       const subsByCategory = {};
-      for (const s of subRows) (subsByCategory[s.category_id] ||= []).push(s.id);
+      for (const s of subRows)
+        (subsByCategory[s.category_id] ||= []).push(s.id);
 
       console.log(
         `Found: ${cityIds.length} cities, ${categoryIds.length} categories, ${subRows.length} sub-categories, ${emotionIds.length} emotions`,
       );
-      if (!cityIds.length) console.warn('  ! no cities - places/users get city_id = NULL (run the cities seeder first)');
-      if (!categoryIds.length) console.warn('  ! no categories - places get category_id = NULL (run the categories seeder first)');
-      if (!emotionIds.length) console.warn('  ! no emotions - emotion data skipped (run the emotions seeder first)');
+      if (!cityIds.length)
+        console.warn(
+          '  ! no cities - places/users get city_id = NULL (run the cities seeder first)',
+        );
+      if (!categoryIds.length)
+        console.warn(
+          '  ! no categories - places get category_id = NULL (run the categories seeder first)',
+        );
+      if (!emotionIds.length)
+        console.warn(
+          '  ! no emotions - emotion data skipped (run the emotions seeder first)',
+        );
 
       // Event categories: reuse existing, create a default set only when empty.
-      let eventCategoryIds = (await db.selectFrom('event_categories', 'SELECT id FROM event_categories', t)).map((r) => r.id);
-      if (!eventCategoryIds.length && (await db.columnsOf('event_categories'))) {
+      let eventCategoryIds = (
+        await db.selectFrom(
+          'event_categories',
+          'SELECT id FROM event_categories',
+          t,
+        )
+      ).map((r) => r.id);
+      if (
+        !eventCategoryIds.length &&
+        (await db.columnsOf('event_categories'))
+      ) {
         const now = new Date();
         const created = await db.insert(
           'event_categories',
@@ -385,7 +512,11 @@ module.exports = {
         const translations = [];
         created.forEach((row, i) => {
           for (const lang of LANGS) {
-            translations.push({ event_category_id: row.id, language: lang, name: EVENT_CATEGORIES[i][lang] });
+            translations.push({
+              event_category_id: row.id,
+              language: lang,
+              name: EVENT_CATEGORIES[i][lang],
+            });
           }
         });
         await db.insert('event_category_translations', translations, t);
@@ -452,11 +583,13 @@ module.exports = {
           sub_category_id: subs && subs.length ? rnd(subs) : null,
           user_id: rnd(userIds),
           email: chance(0.7) ? `info.${i}.${runId}@${USER_EMAIL_DOMAIN}` : null,
-          phone_number: chance(0.8) ? `+3741${int(0, 9)}${int(100000, 999999)}` : null,
+          phone_number: chance(0.8)
+            ? `+3741${int(0, 9)}${int(100000, 999999)}`
+            : null,
           social_links: chance(0.7)
             ? JSON.stringify([
-                { type: 'facebook', url: `https://facebook.com/${slug}` },
-                { type: 'instagram', url: `https://instagram.com/${slug}` },
+                { platform: 'facebook', url: `https://facebook.com/${slug}` },
+                { platform: 'instagram', url: `https://instagram.com/${slug}` },
               ])
             : null,
           createdAt: pastDate(150),
@@ -483,7 +616,13 @@ module.exports = {
         const desc = rnd(PLACE_DESCRIPTIONS);
         const about = rnd(PLACE_ABOUT);
         for (const l of LANGS) {
-          placeTranslations.push({ place_id: p.id, language: l, name: p.names[l], description: desc[l], about: about[l] });
+          placeTranslations.push({
+            place_id: p.id,
+            language: l,
+            name: p.names[l],
+            description: desc[l],
+            about: about[l],
+          });
         }
       }
       await db.insert('place_translations', placeTranslations, t);
@@ -504,7 +643,15 @@ module.exports = {
       await db.insert('place_images', placeImages, t);
 
       // Working times (all 7 weekdays)
-      const WEEKDAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+      const WEEKDAYS = [
+        'monday',
+        'tuesday',
+        'wednesday',
+        'thursday',
+        'friday',
+        'saturday',
+        'sunday',
+      ];
       const workingTimes = [];
       for (const p of placeList) {
         const open = rnd(['08:00:00', '09:00:00', '10:00:00', '11:00:00']);
@@ -519,7 +666,10 @@ module.exports = {
             start_time: working ? open : null,
             end_time: working ? close : null,
             is_working_day: working,
-            breaks: working && hasBreak ? JSON.stringify([{ start: '14:00', end: '15:00' }]) : null,
+            breaks:
+              working && hasBreak
+                ? JSON.stringify([{ start: '14:00', end: '15:00' }])
+                : null,
           });
         }
       }
@@ -531,7 +681,12 @@ module.exports = {
       for (const p of placeList) {
         const titles = pickMany(SECTION_TITLES, int(2, 4));
         titles.forEach((title, idx) => {
-          sectionRows.push({ place_id: p.id, is_active: true, createdAt: new Date(), updatedAt: new Date() });
+          sectionRows.push({
+            place_id: p.id,
+            is_active: true,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          });
           sectionMeta.push({ place: p, title, idx });
         });
       }
@@ -581,7 +736,12 @@ module.exports = {
         const { title, key } = itemMeta[i];
         const desc = rnd(ITEM_DESCRIPTIONS);
         for (const l of LANGS) {
-          itemTranslations.push({ item_id: it.id, language: l, title: title[l], description: desc[l] });
+          itemTranslations.push({
+            item_id: it.id,
+            language: l,
+            title: title[l],
+            description: desc[l],
+          });
         }
         const extra = int(0, 2);
         for (let k = 0; k < extra; k++) {
@@ -606,7 +766,9 @@ module.exports = {
           const name = rnd(EVENT_NAMES);
           const slug = `${EVENT_SLUG_PREFIX}${i}-${runId}-${slugify(name.en, { lower: true, strict: true })}`;
           // ~25% past events, the rest upcoming.
-          const start = chance(0.25) ? daysFromNow(-int(2, 60)) : daysFromNow(int(1, 120));
+          const start = chance(0.25)
+            ? daysFromNow(-int(2, 60))
+            : daysFromNow(int(1, 120));
           start.setHours(int(10, 21), rnd([0, 15, 30, 45]), 0, 0);
           const end = new Date(start.getTime() + int(2, 8) * 3600000);
           const lat = place.latitude + (Math.random() - 0.5) * 0.002;
@@ -621,9 +783,15 @@ module.exports = {
             end_date: end,
             latitude: lat,
             longitude: lng,
-            location: Sequelize.fn('ST_SetSRID', Sequelize.fn('ST_MakePoint', lng, lat), 4326),
+            location: Sequelize.fn(
+              'ST_SetSRID',
+              Sequelize.fn('ST_MakePoint', lng, lat),
+              4326,
+            ),
             address: `Near ${place.names.en}`,
-            email: chance(0.5) ? `event.${i}.${runId}@${USER_EMAIL_DOMAIN}` : null,
+            email: chance(0.5)
+              ? `event.${i}.${runId}@${USER_EMAIL_DOMAIN}`
+              : null,
             phone_number: chance(0.5) ? `+3749${int(1000000, 9999999)}` : null,
             price: free ? 0 : int(1, 40) * 500,
             max_attendees: chance(0.6) ? int(20, 400) : null,
@@ -631,7 +799,9 @@ module.exports = {
             is_featured: chance(0.15),
             place_id: place.id,
             user_id: place.userId,
-            event_category_id: eventCategoryIds.length ? rnd(eventCategoryIds) : null,
+            event_category_id: eventCategoryIds.length
+              ? rnd(eventCategoryIds)
+              : null,
             createdAt: pastDate(60),
             updatedAt: new Date(),
           });
@@ -670,8 +840,16 @@ module.exports = {
           });
         }
         const now = new Date();
-        for (const uid of pickMany(userIds, int(0, Math.min(15, userIds.length)))) {
-          eventGoings.push({ user_id: uid, event_id: ev.id, createdAt: now, updatedAt: now });
+        for (const uid of pickMany(
+          userIds,
+          int(0, Math.min(15, userIds.length)),
+        )) {
+          eventGoings.push({
+            user_id: uid,
+            event_id: ev.id,
+            createdAt: now,
+            updatedAt: now,
+          });
         }
       }
       await db.insert('event_translations', eventTranslations, t);
@@ -681,8 +859,18 @@ module.exports = {
 
       /* ----------------------------- 5. Reviews etc. ---------------------------- */
       const entities = [
-        ...placeList.map((p) => ({ type: 'place', id: p.id, ownerId: p.userId, max: 6 })),
-        ...eventList.map((e) => ({ type: 'event', id: e.id, ownerId: null, max: 3 })),
+        ...placeList.map((p) => ({
+          type: 'place',
+          id: p.id,
+          ownerId: p.userId,
+          max: 6,
+        })),
+        ...eventList.map((e) => ({
+          type: 'event',
+          id: e.id,
+          ownerId: null,
+          max: 3,
+        })),
       ];
 
       const reviewRows = [];
@@ -758,16 +946,30 @@ module.exports = {
       const likeRows = [];
       for (const r of reviews) {
         for (const uid of pickMany(userIds, int(0, 5))) {
-          likeRows.push({ user_id: uid, review_id: r.id, reply_id: null, createdAt: new Date(), updatedAt: new Date() });
+          likeRows.push({
+            user_id: uid,
+            review_id: r.id,
+            reply_id: null,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          });
         }
       }
       for (const rp of replies) {
         for (const uid of pickMany(userIds, int(0, 2))) {
-          likeRows.push({ user_id: uid, review_id: null, reply_id: rp.id, createdAt: new Date(), updatedAt: new Date() });
+          likeRows.push({
+            user_id: uid,
+            review_id: null,
+            reply_id: rp.id,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          });
         }
       }
       await db.insert('review_likes', likeRows, t);
-      console.log(`Review replies: ${replies.length}, likes: ${likeRows.length}`);
+      console.log(
+        `Review replies: ${replies.length}, likes: ${likeRows.length}`,
+      );
 
       // Emotion counts: review-derived tallies + a small baseline so every card shows something.
       const emotionCountRows = [];
@@ -797,18 +999,34 @@ module.exports = {
       const now = new Date();
       for (const uid of userIds) {
         for (const p of pickMany(placeList, int(3, 10))) {
-          followRows.push({ user_id: uid, entity_id: p.id, entity_type: 'place', createdAt: now, updatedAt: now });
+          followRows.push({
+            user_id: uid,
+            entity_id: p.id,
+            entity_type: 'place',
+            createdAt: now,
+            updatedAt: now,
+          });
         }
         for (const e of pickMany(eventList, int(0, 5))) {
-          followRows.push({ user_id: uid, entity_id: e.id, entity_type: 'event', createdAt: now, updatedAt: now });
+          followRows.push({
+            user_id: uid,
+            entity_id: e.id,
+            entity_type: 'event',
+            createdAt: now,
+            updatedAt: now,
+          });
         }
       }
       await db.insert('user_follows', followRows, t);
       console.log(`Follows: ${followRows.length}`);
     });
 
-    console.log(`\n✅ Done. Seeded users log in with password "${process.env.SEED_PASSWORD || 'password123'}" (emails end with @${USER_EMAIL_DOMAIN}).`);
-    console.log('   Undo with: npx sequelize-cli db:seed:undo --seed 20261218000000-create-full-fake-data.js\n');
+    console.log(
+      `\n✅ Done. Seeded users log in with password "${process.env.SEED_PASSWORD || 'password123'}" (emails end with @${USER_EMAIL_DOMAIN}).`,
+    );
+    console.log(
+      '   Undo with: npx sequelize-cli db:seed:undo --seed 20261218000000-create-full-fake-data.js\n',
+    );
   },
 
   /* --------------------------------------------------------------------------
@@ -818,7 +1036,9 @@ module.exports = {
     const db = createDb(queryInterface, Sequelize);
     const { sequelize } = db;
 
-    console.log(`\nRemoving seeded fake data from ${sequelize.config.database} @ ${sequelize.config.host} ...`);
+    console.log(
+      `\nRemoving seeded fake data from ${sequelize.config.database} @ ${sequelize.config.host} ...`,
+    );
 
     const U = `(SELECT id FROM users WHERE email LIKE '%@${USER_EMAIL_DOMAIN}')`;
     const P = `(SELECT id FROM places WHERE slug LIKE '${PLACE_SLUG_PREFIX}%')`;
@@ -833,37 +1053,90 @@ module.exports = {
     await sequelize.transaction(async (t) => {
       const run = (tables, sql) => db.execIfTables(tables, sql, t);
 
-      await run(['review_likes', 'review_replies', 'reviews'],
-        `DELETE FROM review_likes WHERE user_id IN ${U} OR review_id IN ${R} OR reply_id IN ${RR}`);
-      await run(['review_replies', 'reviews'], `DELETE FROM review_replies WHERE id IN ${RR}`);
-      await run(['review_emotions', 'reviews'], `DELETE FROM review_emotions WHERE review_id IN ${R}`);
-      await run(['review_images', 'reviews'], `DELETE FROM review_images WHERE review_id IN ${R}`);
+      await run(
+        ['review_likes', 'review_replies', 'reviews'],
+        `DELETE FROM review_likes WHERE user_id IN ${U} OR review_id IN ${R} OR reply_id IN ${RR}`,
+      );
+      await run(
+        ['review_replies', 'reviews'],
+        `DELETE FROM review_replies WHERE id IN ${RR}`,
+      );
+      await run(
+        ['review_emotions', 'reviews'],
+        `DELETE FROM review_emotions WHERE review_id IN ${R}`,
+      );
+      await run(
+        ['review_images', 'reviews'],
+        `DELETE FROM review_images WHERE review_id IN ${R}`,
+      );
       await run(['reviews'], `DELETE FROM reviews WHERE id IN ${R}`);
 
-      await run(['entity_emotion_counts'],
-        `DELETE FROM entity_emotion_counts WHERE (entity_type = 'place' AND entity_id IN ${P}) OR (entity_type = 'event' AND entity_id IN ${E})`);
-      await run(['user_follows'],
-        `DELETE FROM user_follows WHERE user_id IN ${U} OR (entity_type = 'place' AND entity_id IN ${P}) OR (entity_type = 'event' AND entity_id IN ${E})`);
+      await run(
+        ['entity_emotion_counts'],
+        `DELETE FROM entity_emotion_counts WHERE (entity_type = 'place' AND entity_id IN ${P}) OR (entity_type = 'event' AND entity_id IN ${E})`,
+      );
+      await run(
+        ['user_follows'],
+        `DELETE FROM user_follows WHERE user_id IN ${U} OR (entity_type = 'place' AND entity_id IN ${P}) OR (entity_type = 'event' AND entity_id IN ${E})`,
+      );
 
-      await run(['event_goings'], `DELETE FROM event_goings WHERE event_id IN ${E} OR user_id IN ${U}`);
-      await run(['event_invitations'], `DELETE FROM event_invitations WHERE event_id IN ${E}`);
-      await run(['event_images'], `DELETE FROM event_images WHERE event_id IN ${E}`);
-      await run(['event_translations'], `DELETE FROM event_translations WHERE event_id IN ${E}`);
+      await run(
+        ['event_goings'],
+        `DELETE FROM event_goings WHERE event_id IN ${E} OR user_id IN ${U}`,
+      );
+      await run(
+        ['event_invitations'],
+        `DELETE FROM event_invitations WHERE event_id IN ${E}`,
+      );
+      await run(
+        ['event_images'],
+        `DELETE FROM event_images WHERE event_id IN ${E}`,
+      );
+      await run(
+        ['event_translations'],
+        `DELETE FROM event_translations WHERE event_id IN ${E}`,
+      );
       await run(['events'], `DELETE FROM events WHERE id IN ${E}`);
 
-      await run(['item_images'], `DELETE FROM item_images WHERE item_id IN ${IT}`);
-      await run(['item_translations'], `DELETE FROM item_translations WHERE item_id IN ${IT}`);
+      await run(
+        ['item_images'],
+        `DELETE FROM item_images WHERE item_id IN ${IT}`,
+      );
+      await run(
+        ['item_translations'],
+        `DELETE FROM item_translations WHERE item_id IN ${IT}`,
+      );
       await run(['items'], `DELETE FROM items WHERE place_id IN ${P}`);
-      await run(['place_section_translations'], `DELETE FROM place_section_translations WHERE place_section_id IN ${SEC}`);
-      await run(['place_sections'], `DELETE FROM place_sections WHERE place_id IN ${P}`);
-      await run(['place_working_times'], `DELETE FROM place_working_times WHERE place_id IN ${P}`);
-      await run(['place_images'], `DELETE FROM place_images WHERE place_id IN ${P}`);
-      await run(['place_translations'], `DELETE FROM place_translations WHERE place_id IN ${P}`);
+      await run(
+        ['place_section_translations'],
+        `DELETE FROM place_section_translations WHERE place_section_id IN ${SEC}`,
+      );
+      await run(
+        ['place_sections'],
+        `DELETE FROM place_sections WHERE place_id IN ${P}`,
+      );
+      await run(
+        ['place_working_times'],
+        `DELETE FROM place_working_times WHERE place_id IN ${P}`,
+      );
+      await run(
+        ['place_images'],
+        `DELETE FROM place_images WHERE place_id IN ${P}`,
+      );
+      await run(
+        ['place_translations'],
+        `DELETE FROM place_translations WHERE place_id IN ${P}`,
+      );
       await run(['places'], `DELETE FROM places WHERE id IN ${P}`);
 
-      await run(['users'], `DELETE FROM users WHERE email LIKE '%@${USER_EMAIL_DOMAIN}'`);
+      await run(
+        ['users'],
+        `DELETE FROM users WHERE email LIKE '%@${USER_EMAIL_DOMAIN}'`,
+      );
     });
 
     console.log('✅ Seeded fake data removed.\n');
   },
 };
+
+// yarn seed:run -- src/seeders/20261218000000-create-full-fake-data.js

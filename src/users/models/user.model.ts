@@ -124,8 +124,7 @@ export class User extends Model {
   }
 
   static async comparePasswords(plain: string, hash: string): Promise<boolean> {
-    console.log(plain, hash);
-    console.log(JSON.stringify(plain));
+    if (!plain || !hash) return false;
     return await bcrypt.compare(plain, hash);
   }
 

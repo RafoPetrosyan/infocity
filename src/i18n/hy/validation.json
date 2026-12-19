@@ -22,5 +22,6 @@
   "verification_subject": "Հաստատեք ձեր հաշիվը",
   "invalid_or_expired_code": "Անվավեր կամ ժամկետանց կոդ",
   "email_is_not_exist": "Email is not exist",
-  "old_password_is_incorrect": "Old password is incorrect"
+  "old_password_is_incorrect": "Old password is incorrect",
+  "password_not_set": "Այս հաշիվը գաղտնաբառ չունի։ Մուտքը Google-ով կամ Facebook-ով է։"
 }
